@@ -1,5 +1,6 @@
 import { pageHeaderEmits } from 'element-plus'
 import { update } from 'lodash-es'
+import Replay from 'xgplayer/es/plugins/replay'
 
 export default {
   common: {
@@ -168,7 +169,13 @@ export default {
     department: '部门管理',
     menuManagement: '菜单管理',
     kanban: '看板管理',
-    thermal: '热指数看板'
+    thermal: '热指数看板',
+    problem: '问答管理',
+    problempage: '问题管理',
+    problemPage: '问答管理 - 页面',
+    problemAdd: '问答管理 - 新增',
+    problemEdit: '问答管理 - 编辑',
+    problemDetail: '问答管理 - 详情'
   },
   permission: {
     hasPermission: '请设置操作权限值'
@@ -534,5 +541,22 @@ export default {
     role: '角色',
     menu: '菜单分配',
     roleCode: '角色编码'
+  },
+  problem: {
+    userName: '用户名称',
+    feedStatus: '反馈状态'
+  },
+  phone: {
+    save: '提交',
+    repling: '回复',
+    reply: '已回复',
+    unreply: '未回复',
+    unknown: '未知',
+    askTime: '提问时间',
+    replyTime: '回复时间',
+    replyContent: '回复内容',
+    imageUrls: '问题图片',
+    uploadImage: '上传图片',
+    problemContent: '问题内容'
   }
 }

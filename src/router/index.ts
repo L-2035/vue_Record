@@ -16,10 +16,27 @@ export const constantRouterMap: AppRouteRecordRaw[] = [
       hidden: true
     }
   },
+  // {
+  //   path: '/redirect',
+  //   component: () => import('@/views/Redirect/Redirect.vue'),
+  //   name: 'Redirect',
+  //   meta: {
+  //     hidden: true,
+  //     noTagsView: true
+  //   }
+  // },
   {
     path: '/redirect',
-    component: () => import('@/views/Redirect/Redirect.vue'),
-    name: 'Redirect',
+    component: Layout,
+    name: 'RedirectWrap',
+    children: [
+      {
+        path: '/redirect/:path(.*)',
+        name: 'Redirect',
+        component: () => import('@/views/Redirect/Redirect.vue'),
+        meta: {}
+      }
+    ],
     meta: {
       hidden: true,
       noTagsView: true
@@ -42,6 +59,36 @@ export const constantRouterMap: AppRouteRecordRaw[] = [
     meta: {
       hidden: true,
       title: '404',
+      noTagsView: true
+    }
+  },
+  {
+    path: '/problem/phone',
+    name: 'PhonePage',
+    component: () => import('@/views/Problem/PhonePage/ProblemAddPage.vue'),
+    meta: {
+      title: '问题提交页面',
+      hidden: true,
+      noTagsView: true
+    }
+  },
+  {
+    path: '/problem/phone-list',
+    name: 'PhoneProblemList',
+    component: () => import('@/views/Problem/PhonePage/ProblemList.vue'),
+    meta: {
+      title: '问题记录列表(手机)',
+      hidden: true,
+      noTagsView: true
+    }
+  },
+  {
+    path: '/problem/phone-detail',
+    name: 'PhoneProblemDetail',
+    component: () => import('@/views/Problem/PhonePage/ProblemDetailPage.vue'),
+    meta: {
+      title: '问题详情(手机)',
+      hidden: true,
       noTagsView: true
     }
   }

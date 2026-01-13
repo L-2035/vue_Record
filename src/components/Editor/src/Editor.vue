@@ -20,6 +20,17 @@ const props = defineProps({
     type: Object as PropType<IEditorConfig>,
     default: () => undefined
   },
+  // 新增：图片上传配置，由父组件传入（例如自定义上传）
+  uploadImage: {
+    type: Object as PropType<{
+      customUpload?: (
+        file: File,
+        insertFn: (url: string, alt?: string, href?: string) => void
+      ) => void
+      // 如需扩展 server、headers 等，可继续在此补充
+    }>,
+    default: () => undefined
+  },
   modelValue: propTypes.string.def('')
 })
 
@@ -55,34 +66,48 @@ const handleCreated = (editor: IDomEditor) => {
 
 // 编辑器配置
 const editorConfig = computed((): IEditorConfig => {
-  return Object.assign(
-    {
-      readOnly: false,
-      customAlert: (s: string, t: string) => {
-        switch (t) {
-          case 'success':
-            ElMessage.success(s)
-            break
-          case 'info':
-            ElMessage.info(s)
-            break
-          case 'warning':
-            ElMessage.warning(s)
-            break
-          case 'error':
-            ElMessage.error(s)
-            break
-          default:
-            ElMessage.info(s)
-            break
-        }
-      },
-      autoFocus: false,
-      scroll: true,
-      uploadImgShowBase64: true
+  const base: IEditorConfig & any = {
+    readOnly: false,
+    customAlert: (s: string, t: string) => {
+      switch (t) {
+        case 'success':
+          ElMessage.success(s)
+          break
+        case 'info':
+          ElMessage.info(s)
+          break
+        case 'warning':
+          ElMessage.warning(s)
+          break
+        case 'error':
+          ElMessage.error(s)
+          break
+        default:
+          ElMessage.info(s)
+          break
+      }
     },
-    props.editorConfig || {}
-  )
+    autoFocus: false,
+    scroll: true,
+    uploadImgShowBase64: true
+  }
+
+  const incoming = (props.editorConfig || {}) as any
+  const incomingMenu = (incoming.MENU_CONF || {}) as Record<string, any>
+
+  const merged = Object.assign({}, base, incoming)
+  merged.MENU_CONF = Object.assign({}, incomingMenu)
+
+  // 合并父组件传入的图片上传配置到 uploadImage 菜单
+  if (props.uploadImage) {
+    merged.MENU_CONF['uploadImage'] = Object.assign(
+      {},
+      incomingMenu['uploadImage'] || {},
+      props.uploadImage || {}
+    )
+  }
+
+  return merged as IEditorConfig
 })
 
 const editorStyle = computed(() => {

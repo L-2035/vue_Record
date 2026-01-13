@@ -45,6 +45,7 @@ export const usePermissionStore = defineStore('permission', {
         let routerMap: AppRouteRecordRaw[] = []
         // console.log('生成路由类型：', type)
         if (type === 'server') {
+          console.log('后台路由数据：', routers)
           // 模拟后端过滤菜单
           routerMap = generateRoutesByServer(routers as AppCustomRouteRecordRaw[])
         } else if (type === 'frontEnd') {
@@ -68,7 +69,8 @@ export const usePermissionStore = defineStore('permission', {
         ])
         // 渲染菜单的所有路由
         this.routers = cloneDeep(constantRouterMap).concat(routerMap)
-        // console.log('生成路由：', this.routers)
+
+        console.log('最终路由表', this.routers)
         resolve()
       })
     },

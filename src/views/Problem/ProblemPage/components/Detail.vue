@@ -62,6 +62,15 @@ const schema = reactive<DescriptionsSchema[]>([
     }
   },
   {
+    field: 'replyUserName',
+    label: t('phone.replyName'),
+    slots: {
+      default: (data: any) => {
+        return <span>{data.replyUserName}</span>
+      }
+    }
+  },
+  {
     field: 'problemContent',
     label: t('phone.problemContent'),
     span: 24,
@@ -110,6 +119,38 @@ const schema = reactive<DescriptionsSchema[]>([
     slots: {
       default: (data: any) => {
         return <div innerHTML={data.replyContent}></div>
+      }
+    }
+  },
+  {
+    field: 'replyImageUrls',
+    label: t('phone.imageUrls'),
+    span: 24,
+    slots: {
+      default: (data: any) => {
+        const urls = Array.isArray(data?.replyImageUrls)
+          ? (data.replyImageUrls as string[])
+          : data?.replyImageUrls
+            ? [data.replyImageUrls as string]
+            : []
+
+        if (!urls.length) return <span>-</span>
+
+        return (
+          <div class="img-list">
+            {urls.map((url: string) => (
+              <div class="img-item" key={url}>
+                <ElImage
+                  src={url}
+                  previewSrcList={urls}
+                  fit="cover"
+                  lazy
+                  hideOnClickModal={false}
+                />
+              </div>
+            ))}
+          </div>
+        )
       }
     }
   }

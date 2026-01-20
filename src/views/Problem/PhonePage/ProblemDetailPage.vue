@@ -4,6 +4,10 @@
       <div class="title">问题详情</div>
       <div class="sub">用户：{{ weChatUserName }}（ID: {{ weChatOpenId }}）</div>
     </div>
+    <section v-if="historyText" class="history-card">
+      <div class="history-title">历史记录</div>
+      <div class="history-content">{{ historyText }}</div>
+    </section>
 
     <div class="scroll">
       <section class="card">
@@ -11,8 +15,8 @@
         <div class="field">
           <div class="label">状态</div>
           <div class="value">
-            <span :class="['badge', detail.status === '已回复' ? 'answered' : 'pending']">
-              {{ detail.status }}
+            <span :class="['badge', detail.status === 2 ? 'answered' : 'pending']">
+              {{ detail.status === 2 ? '已回复' : '待回复' }}
             </span>
           </div>
         </div>
@@ -56,15 +60,15 @@
         </div>
       </section>
 
-      <section class="file-card" v-if="detail.images && detail.images.length">
+      <section class="file-card" v-if="detail.replyImages && detail.replyImages.length">
         <div class="card-title">回复附件</div>
         <div class="images">
           <img
-            v-for="(img, idx) in detail.images"
+            v-for="(img, idx) in detail.replyImages"
             :key="idx"
             :src="img"
             class="thumb"
-            @click="openViewer(detail.images, idx)"
+            @click="openViewer(detail.replyImages, idx)"
             @error="handleImageError"
             alt="回复附件"
           />
@@ -96,16 +100,44 @@
         />
       </div>
     </div>
+
+    <!-- 底部操作栏（根据状态显示） -->
+    <div v-if="detail.status === 1 || detail.status === 2" class="action-bar">
+      <div class="action-wrap">
+        <button v-if="detail.status === 1" class="action-btn primary" @click="onModify">
+          修改问题
+        </button>
+        <button v-if="detail.status === 1" class="action-btn danger" @click="onDelete">
+          删除问题
+        </button>
+        <button v-if="detail.status === 2" class="action-btn primary" @click="onSupplement">
+          补充问题
+        </button>
+      </div>
+    </div>
+
+    <!-- 删除确认对话框（简易移动端弹窗） -->
+    <div v-if="showDeleteConfirm" class="confirm-overlay">
+      <div class="confirm-dialog">
+        <div class="confirm-title">确认删除</div>
+        <div class="confirm-body">确定要删除该问题吗？此操作不可恢复。</div>
+        <div class="confirm-actions">
+          <button class="confirm-btn" @click="cancelDelete">取消</button>
+          <button class="confirm-btn danger" @click="confirmDelete">确认删除</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { getProblemDetailApi } from '@/api/problem'
+import { useRoute, useRouter } from 'vue-router'
+import { getProblemDetailApi, deleteProblemInfoApi } from '@/api/problem'
 import { formatToDateTime } from '@/utils/dateUtil'
 
 const route = useRoute()
+const router = useRouter()
 
 const id = computed(() => String(route.query.id || ''))
 const weChatOpenId = computed(() => String(route.query.openId || ''))
@@ -115,6 +147,9 @@ const loading = ref(false)
 const viewerVisible = ref(false)
 const viewerIndex = ref(0)
 const viewerList = ref<string[]>([])
+const showDeleteConfirm = ref(false)
+const historyText = ref('')
+
 // 查看器交互状态
 const scale = ref(1)
 const offsetX = ref(0)
@@ -129,7 +164,7 @@ let initialScale = 1
 const detail = ref({
   content: '',
   askTime: '',
-  status: '待回复',
+  status: 1,
   images: [] as string[],
   replyUserName: '',
   replyTime: '',
@@ -146,20 +181,31 @@ const fetchDetail = async () => {
     // 占位：等待后端真实接口
     const res = await getProblemDetailApi(id.value)
     const data = (res as any)?.data || {}
-    console.log('dataImage', data.imageUrls)
-    // 字段兼容映射
+
+    //历史记录显示（只读、多行）
+    console.log('data', data)
+    historyText.value = data.historicalContents || ''
+    console.log('历史记录', historyText.value)
+
+    // console.log('dataImage', data.imageUrls)
+    // 字段兼容映射，统一状态为数值：1=待回复，2=已回复
+    const statusVal = (() => {
+      if (data.problemStatus != null) return Number(data.problemStatus)
+      if (data.status != null) return Number(data.status)
+      if (typeof data.isAnswer !== 'undefined') return data.isAnswer ? 2 : 1
+      return 1
+    })()
     detail.value = {
       content: data.content || data.problemContent || '',
       askTime: data.askTime || data.display_time || data.createTime || data.create_time || '',
-      status:
-        data.status || data.problemStatus || (data.isAnswer ? '已回复' : '待回复') || '待回复',
+      status: statusVal,
       images: Array.isArray(data.imageUrls) ? data.imageUrls : [],
       replyUserName: data.replyUserName || data.answerUserName || '',
       replyTime: data.replyTime || data.answerTime || '',
       replyContent: data.replyContent || data.answerContent || '',
-      replyImages: Array.isArray(data.replyImages) ? data.replyImages : data.answerImageUrls || []
+      replyImages: Array.isArray(data.replyImageUrls) ? data.replyImageUrls : []
     }
-    console.log('detail.images:', detail.value.images)
+    // console.log('detail.images:', detail.value.images)
   } finally {
     loading.value = false
   }
@@ -234,11 +280,58 @@ const onTouchEnd = () => {
 }
 
 onMounted(fetchDetail)
+
+// 操作按钮事件（预留接口位置）
+const onModify = () => {
+  // TODO: 调用“修改问题”接口或前置校验（如需），待接入
+  router.push({
+    path: '/problem/phone-edit', // TODO: 待确认最终路由
+    query: {
+      id: id.value,
+      openId: weChatOpenId.value,
+      userName: weChatUserName.value
+    }
+  })
+}
+
+const onSupplement = () => {
+  // TODO: 调用“补充问题”接口或前置校验（如需），待接入
+  router.push({
+    path: '/problem/phone-edit', // TODO: 可能与修改为同一页面
+    query: {
+      id: id.value,
+      openId: weChatOpenId.value,
+      userName: weChatUserName.value
+    }
+  })
+}
+
+const onDelete = () => {
+  showDeleteConfirm.value = true
+}
+
+const cancelDelete = () => {
+  showDeleteConfirm.value = false
+}
+
+const confirmDelete = async () => {
+  try {
+    await deleteProblemInfoApi(id.value)
+    showDeleteConfirm.value = false
+    alert('删除成功')
+    router.back()
+  } catch (e) {
+    showDeleteConfirm.value = false
+    alert('删除失败')
+  }
+}
 </script>
 
 <style scoped>
 .detail-page {
   padding: 12px;
+  height: 100vh;
+  overflow-y: auto;
 }
 .header .title {
   font-size: 18px;
@@ -249,10 +342,28 @@ onMounted(fetchDetail)
   color: #666;
   font-size: 12px;
 }
+.history-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  margin-bottom: 12px;
+}
+.history-title {
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+.history-content {
+  white-space: pre-wrap;
+  color: #333;
+  font-size: 14px;
+  line-height: 1.6;
+}
 .scroll {
   margin-top: 10px;
-  max-height: calc(100vh - 80px);
-  overflow-y: auto;
+  /* 让父容器滚动，移除自身高度限制 */
 }
 .card {
   background: #fff;
@@ -362,5 +473,78 @@ onMounted(fetchDetail)
   text-align: center;
   color: #888;
   padding: 12px 0;
+}
+
+/* 底部操作栏（移动端适配，安全区） */
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* background: #fff; */
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  z-index: 8888;
+}
+.action-wrap {
+  display: flex;
+  gap: 10px;
+}
+.action-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+  color: #fff;
+}
+.action-btn.primary {
+  background: #409eff;
+}
+.action-btn.danger {
+  background: #f56c6c;
+}
+
+/* 删除确认弹窗样式 */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.confirm-dialog {
+  width: 86%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+}
+.confirm-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.confirm-body {
+  font-size: 14px;
+  color: #555;
+}
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.confirm-btn {
+  flex: 1;
+  height: 38px;
+  border-radius: 8px;
+  border: none;
+  font-size: 15px;
+}
+.confirm-btn.danger {
+  background: #f56c6c;
+  color: #fff;
 }
 </style>

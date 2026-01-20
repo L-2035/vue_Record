@@ -169,6 +169,20 @@ const crudSchemas = reactive<CrudSchema[]>([
     }
   },
   {
+    field: 'replyUserName',
+    label: t('phone.replyName'),
+    search: {
+      hidden: true
+    }
+  },
+  {
+    field: 'mainProblemId',
+    label: t('problem.mainId'),
+    detail: {
+      hidden: true
+    }
+  },
+  {
     field: 'action',
     width: '260px',
     label: t('tableDemo.action'),

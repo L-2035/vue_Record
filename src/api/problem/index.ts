@@ -21,6 +21,7 @@ export const saveReplyProblemApi = (data: Partial<TableData>): Promise<IResponse
   return request.post({ url: '/api/Feedback/saveReplyProblemInfo', data })
 }
 
+//保存用户提交的问题信息
 export const saveUserProblemApi = (data: any): Promise<IResponse> => {
   return request.post({ url: '/api/Feedback/saveProblemInfo', data })
 }
@@ -66,4 +67,9 @@ export const getUserProblemListApi = (weChatOpenId: string): Promise<IResponse<a
 export const getProblemDetailApi = (id: string): Promise<IResponse<any>> => {
   // TODO: 待后端接口就绪后更新路径及字段映射
   return request.get({ url: '/api/Feedback/GetProblemDetail', params: { id } })
+}
+
+export const deleteProblemInfoApi = (id: string): Promise<IResponse<any>> => {
+  // TODO: 待后端接口就绪后更新路径及字段映射
+  return request.get({ url: '/api/Feedback/DeleteProblemInfo', params: { id } })
 }

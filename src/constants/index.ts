@@ -14,9 +14,15 @@ export const CONTENT_TYPE: AxiosContentType = 'application/json'
 export const REQUEST_TIMEOUT = 60000
 
 /**
- * 不重定向白名单
+ * 不重定向白名单（允许未登录访问的页面）
  */
-export const NO_REDIRECT_WHITE_LIST = ['/login']
+export const NO_REDIRECT_WHITE_LIST = [
+  '/login',
+  '/problem/phone',
+  '/problem/phone-list',
+  '/problem/phone-detail',
+  '/problem/phone-edit'
+]
 
 /**
  * 不重置路由白名单

@@ -19,8 +19,8 @@
             @click="viewDetail(item)"
           >
             <div class="status">
-              <span :class="['badge', item.status === '已回复' ? 'answered' : 'pending']">
-                {{ item.status || '待回复' }}
+              <span :class="['badge', item.status === 2 ? 'answered' : 'pending']">
+                {{ item.status === 2 ? '已回复' : '待回复' }}
               </span>
             </div>
             <div class="content">{{ item.content || item.problemContent || '（无内容）' }}</div>

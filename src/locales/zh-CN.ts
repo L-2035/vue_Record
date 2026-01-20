@@ -544,7 +544,8 @@ export default {
   },
   problem: {
     userName: '用户名称',
-    feedStatus: '反馈状态'
+    feedStatus: '反馈状态',
+    mainId: '问题ID'
   },
   phone: {
     save: '提交',
@@ -554,9 +555,11 @@ export default {
     unknown: '未知',
     askTime: '提问时间',
     replyTime: '回复时间',
+    replyName: '回复人',
     replyContent: '回复内容',
     imageUrls: '问题图片',
     uploadImage: '上传图片',
-    problemContent: '问题内容'
+    problemContent: '问题内容',
+    historyRecords: '历史记录'
   }
 }

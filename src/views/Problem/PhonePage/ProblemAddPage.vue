@@ -25,7 +25,8 @@ const weChatUserName = ref(typeof userName === 'string' ? userName : '')
 const uploadedImages = ref([]) // 存储上传的图片
 
 const handleSubmit = (formData) => {
-  console.log('Form submitted:', formData)
+  // console.log('Form submitted:', formData)
   // 提交表单数据，包括图片和用户信息
+  // alert('问题已提交！')
 }
 </script>

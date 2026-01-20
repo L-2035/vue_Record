@@ -198,7 +198,7 @@ const submit = async () => {
     const data = await getFormData()
     const imageUrls = [...uploadedImageUrls.value]
     const payload = { ...data, imageUrls }
-    console.log('最终提交数据：', payload)
+    // console.log('最终提交数据：', payload)
 
     const response = await saveUserProblemApi(payload)
       .catch(() => {})
@@ -208,7 +208,8 @@ const submit = async () => {
       })
     if (response) {
       // 提交成功后的处理，如提示或跳转
-      console.log('提交成功：', response)
+      // console.log('提交成功：', response)
+      alert('问题已提交！')
     }
 
     // 提交保存处：请在此处调用你的 API 进行保存

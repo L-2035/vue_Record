@@ -29,7 +29,7 @@ const getTableDet = async () => {
 getTableDet()
 
 const writeRef = ref<ComponentRef<typeof Write>>()
-
+const historyText = ref('')
 const loading = ref(false)
 
 const save = async () => {

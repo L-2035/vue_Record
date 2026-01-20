@@ -8,6 +8,8 @@ import { useValidator } from '@/hooks/web/useValidator'
 // import { IDomEditor } from '@wangeditor/editor'
 import type { UploadFile } from 'element-plus'
 import { saveImageEditApi, saveImageApi } from '@/api/problem' // 新增：图片上传接口
+import { ro } from 'element-plus/es/locale'
+import { formatToDateTime } from '@/utils/dateUtil'
 
 const { required } = useValidator()
 
@@ -49,6 +51,18 @@ const schema = reactive<FormSchema[]>([
     colProps: { span: 6 }
   },
   {
+    field: 'historicalContents',
+    component: 'Input',
+    colProps: { span: 24 },
+    componentProps: {
+      type: 'textarea',
+      rows: 5,
+      disabled: true
+    },
+    formItemProps: {},
+    label: t('phone.historyRecords')
+  },
+  {
     field: 'problemContent',
     component: 'Input',
     colProps: { span: 24 },
@@ -63,6 +77,7 @@ const schema = reactive<FormSchema[]>([
   },
   {
     field: 'imageUrls',
+    label: t('phone.imageUrls'),
     component: 'Upload',
     colProps: { span: 24 },
     componentProps: {
@@ -79,24 +94,28 @@ const schema = reactive<FormSchema[]>([
   },
   {
     field: 'replyContent', // 改为与 rules / watch 一致的字段名
-    component: 'Editor',
+    // component: 'Editor',
+    component: 'Input',
     colProps: { span: 24 },
     componentProps: {
-      uploadImage: {
-        async customUpload(file: File, insertFn: (url: string, alt: string, href: string) => void) {
-          try {
-            const res = await saveImageEditApi(file)
-            if (res?.code === 200 && res.data) {
-              // console.log('图片上传成功:', res.data)
-              insertFn(res.data.url, res.data.alt, res.data.herf)
-            } else {
-              console.error('图片上传失败:', res || '未知错误')
-            }
-          } catch (e) {
-            console.error('图片上传错误:', e)
-          }
-        }
-      }
+      type: 'textarea',
+      rows: 10,
+      placeholder: '请输入回复内容'
+      // uploadImage: {
+      //   async customUpload(file: File, insertFn: (url: string, alt: string, href: string) => void) {
+      //     try {
+      //       const res = await saveImageEditApi(file)
+      //       if (res?.code === 200 && res.data) {
+      //         // console.log('图片上传成功:', res.data)
+      //         insertFn(res.data.url, res.data.alt, res.data.herf)
+      //       } else {
+      //         console.error('图片上传失败:', res || '未知错误')
+      //       }
+      //     } catch (e) {
+      //       console.error('图片上传错误:', e)
+      //     }
+      //   }
+      // }
     },
     label: t('phone.replyContent')
   },
@@ -207,6 +226,7 @@ watch(
     // 设置表单模型的值（让 Editor 通过 v-model 接收到初始内容）
     setValues({
       ...currentRow,
+      createTime: formatToDateTime((currentRow as any).createTime, 'YYYY-MM-DD HH:mm'),
       replyContent: (currentRow as any).replyContent || (currentRow as any).replycontent || ''
     })
     // 初始化回复图片地址集合（如果后端已存在）

@@ -91,6 +91,16 @@ export const constantRouterMap: AppRouteRecordRaw[] = [
       hidden: true,
       noTagsView: true
     }
+  },
+  {
+    path: '/problem/phone-edit',
+    name: 'PhoneProblemEdit',
+    component: () => import('@/views/Problem/PhonePage/ProblemEditPage.vue'),
+    meta: {
+      title: '问题修改(手机)',
+      hidden: true,
+      noTagsView: true
+    }
   }
 ]
 

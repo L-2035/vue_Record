@@ -10,6 +10,7 @@ export type TableData = {
   weChatUserName?: string // 用户名（只读显示）
   replyUserId?: string // 回复用户ID
   replyUserName?: string // 回复用户名
+  historicalContents?: string // 历史记录
 }
 
 export interface PhoneFormData {

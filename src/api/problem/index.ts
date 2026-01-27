@@ -18,6 +18,7 @@ export const saveTableApi = (data: Partial<TableData>): Promise<IResponse> => {
 }
 
 export const saveReplyProblemApi = (data: Partial<TableData>): Promise<IResponse> => {
+  console.log('saveReplyProblemApi data:', data)
   return request.post({ url: '/api/Feedback/saveReplyProblemInfo', data })
 }
 

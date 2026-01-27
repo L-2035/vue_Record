@@ -10,6 +10,7 @@ import type { UploadFile } from 'element-plus'
 import { saveImageEditApi, saveImageApi } from '@/api/problem' // 新增：图片上传接口
 import { ro } from 'element-plus/es/locale'
 import { formatToDateTime } from '@/utils/dateUtil'
+import { placeholderSign } from 'element-plus/es/components/table-v2/src/private'
 
 const { required } = useValidator()
 
@@ -46,7 +47,7 @@ const schema = reactive<FormSchema[]>([
   {
     field: 'createTime',
     label: t('phone.askTime'),
-    component: 'Input',
+    component: 'DatePicker',
     componentProps: { disabled: true },
     colProps: { span: 6 }
   },
@@ -57,6 +58,7 @@ const schema = reactive<FormSchema[]>([
     componentProps: {
       type: 'textarea',
       rows: 5,
+      placeholder: '暂无历史记录',
       disabled: true
     },
     formItemProps: {},
@@ -226,7 +228,7 @@ watch(
     // 设置表单模型的值（让 Editor 通过 v-model 接收到初始内容）
     setValues({
       ...currentRow,
-      createTime: formatToDateTime((currentRow as any).createTime, 'YYYY-MM-DD HH:mm'),
+      // createTime: formatToDateTime((currentRow as any).createTime, 'YYYY-MM-DD HH:mm'),
       replyContent: (currentRow as any).replyContent || (currentRow as any).replycontent || ''
     })
     // 初始化回复图片地址集合（如果后端已存在）

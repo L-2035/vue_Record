@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { Form, FormSchema } from '@/components/Form'
 import { useForm } from '@/hooks/web/useForm'
 import { useValidator } from '@/hooks/web/useValidator'
@@ -190,6 +190,14 @@ setValues({
   weChatOpenId: props.weChatOpenId,
   weChatUserName: props.weChatUserName
 })
+
+// 监听 props 变化以同步到表单（页面加载后通过后端获取到用户信息时需要同步）
+watch(
+  () => [props.weChatOpenId, props.weChatUserName],
+  ([openId, userName]) => {
+    setValues({ weChatOpenId: openId, weChatUserName: userName })
+  }
+)
 
 const submit = async () => {
   const elForm = await getElFormExpose()

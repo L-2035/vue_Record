@@ -2,7 +2,10 @@
 VITE_NODE_ENV=production
 
 # 接口前缀
-VITE_API_BASE_PATH=
+VITE_API_BASE_PATH=/api
+
+#VITE_API_BASE_PATH=http://172.16.152.12:7062
+# VITE_API_BASE_PATH=https://localhost:7062
 
 # 打包路径
 VITE_BASE_PATH=/

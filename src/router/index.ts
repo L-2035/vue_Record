@@ -101,6 +101,16 @@ export const constantRouterMap: AppRouteRecordRaw[] = [
       hidden: true,
       noTagsView: true
     }
+  },
+  {
+    path: '/problem/phone-reply',
+    name: 'ProblemReplyPage',
+    component: () => import('@/views/Problem/PhonePage/ProblemReplyPage.vue'),
+    meta: {
+      title: '问题回复(手机)',
+      hidden: true,
+      noTagsView: true
+    }
   }
 ]
 

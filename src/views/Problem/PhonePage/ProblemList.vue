@@ -47,6 +47,9 @@ const router = useRouter()
 const weChatOpenId = ref('')
 const weChatUserName = ref('')
 
+const STORAGE_KEY_OPENID = 'wechat_openid'
+const STORAGE_KEY_USERNAME = 'wechat_username'
+
 const loading = ref(false)
 const problems = ref<any[]>([])
 
@@ -82,57 +85,75 @@ const viewDetail = (item: any) => {
   })
 }
 
-// 基础配置：你的服务号 AppID（用于 OAuth 授权）
-const APP_ID = 'wxeebba24597b1b64b'
-//测试服务号
-//const APP_ID = 'wx040ac9c8dee6f03d'
+// // 基础配置：你的服务号 AppID（用于 OAuth 授权）
+// const APP_ID = 'wxeebba24597b1b64b'
+// //测试服务号
+// //const APP_ID = 'wx040ac9c8dee6f03d'
 
-const isWeChatBrowser = () => /MicroMessenger/i.test(window.navigator.userAgent)
+// const isWeChatBrowser = () => /MicroMessenger/i.test(window.navigator.userAgent)
 
-const buildOAuthUrl = (
-  appId: string,
-  redirectUri: string,
-  scope: 'snsapi_base' | 'snsapi_userinfo' = 'snsapi_base',
-  state = 'STATE'
-) => {
-  const encoded = encodeURIComponent(redirectUri)
-  return `https://open.weixin.qq.com/connect/oauth2/authorize?appid=${appId}&redirect_uri=${encoded}&response_type=code&scope=${scope}&state=${state}#wechat_redirect`
+// const buildOAuthUrl = (
+//   appId: string,
+//   redirectUri: string,
+//   scope: 'snsapi_base' | 'snsapi_userinfo' = 'snsapi_base',
+//   state = 'STATE'
+// ) => {
+//   const encoded = encodeURIComponent(redirectUri)
+//   return `https://open.weixin.qq.com/connect/oauth2/authorize?appid=${appId}&redirect_uri=${encoded}&response_type=code&scope=${scope}&state=${state}#wechat_redirect`
+// }
+
+// 解析 search 参数（兼容 hash 路由 code）
+function getQueryFromSearch(key: string): string | undefined {
+  const search = window.location.search
+  if (!search) return undefined
+  const params = new URLSearchParams(search)
+  const val = params.get(key)
+  return val || undefined
 }
 
 onMounted(async () => {
-  const code = typeof route.query.code === 'string' ? route.query.code : undefined
+  // 优先从 localStorage 读取
+  const cachedOpenId = localStorage.getItem(STORAGE_KEY_OPENID) || ''
+  const cachedUserName = localStorage.getItem(STORAGE_KEY_USERNAME) || ''
+  if (cachedOpenId && cachedUserName) {
+    weChatOpenId.value = cachedOpenId
+    weChatUserName.value = cachedUserName
+    await fetchList()
+    return
+  }
+
+  // 优先从 window.location.search 获取 code
+  console.log('Current URL search:', window.location.search)
+  let code = getQueryFromSearch('code')
+  if (!code) {
+    // 兜底：再从 vue-router query 获取
+    code = typeof route.query.code === 'string' ? route.query.code : undefined
+  }
   console.log('OAuth code:', code)
-  try {
-    if (code) {
+  if (code) {
+    try {
       const res = await getWeChatUserInfoApi(code)
       const data = (res as any)?.data || {}
       weChatOpenId.value = data.openId || ''
       weChatUserName.value = data.userName || ''
+      // 存入localStorage
+      localStorage.setItem(STORAGE_KEY_OPENID, weChatOpenId.value)
+      localStorage.setItem(STORAGE_KEY_USERNAME, weChatUserName.value)
       await fetchList()
-    } else {
-      // 兜底：兼容旧的通过 URL 直接携带 openId/userName 的方式
-      const openIdQ = route.query.openId
-      const userNameQ = route.query.userName
-      weChatOpenId.value = typeof openIdQ === 'string' ? openIdQ : ''
-      weChatUserName.value = typeof userNameQ === 'string' ? userNameQ : ''
-
-      console.log('WeChat OpenID:', weChatOpenId.value)
-      // 若既没有 code 也没有显式参数，在微信内置浏览器中自动发起授权以获取 code
-      if (!weChatOpenId.value && !weChatUserName.value && isWeChatBrowser()) {
-        console.log('Initiating WeChat OAuth authorization...')
-        console.log('Current URL:', window.location.href)
-        // const redirectUri = window.location.href.split('#')[0]
-        const redirectUri = window.location.href
-        console.log('Redirect URI:', redirectUri)
-        // 如需昵称等用户信息，改为 'snsapi_userinfo'；仅需 openId 使用 'snsapi_base'
-        const oauthUrl = buildOAuthUrl(APP_ID, redirectUri, 'snsapi_base', 'phone_list')
-        window.location.replace(oauthUrl)
-        return
+      // 清理 URL 上的 code，避免泄露
+      if (window.history.replaceState) {
+        const url = window.location.origin + window.location.pathname + window.location.hash
+        window.history.replaceState(null, '', url)
       }
-      await fetchList()
+    } catch (e) {
+      console.error('获取微信用户信息失败：', e)
     }
-  } catch (e) {
-    console.error('获取微信用户信息失败：', e)
+  } else {
+    weChatOpenId.value = ''
+    weChatUserName.value = ''
+    problems.value = []
+    loading.value = false
+    alert('请通过微信服务号菜单进入本页面。')
   }
 })
 </script>
